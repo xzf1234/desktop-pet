@@ -1,0 +1,74 @@
+{
+  "name": "dove-desktop-pet",
+  "version": "0.0.0",
+  "description": "A transparent always-on-top desktop pet app for 德芙.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis",
+    "build:exe": "powershell -ExecutionPolicy Bypass -File .\\scripts\\build-exe.ps1",
+    "cert:generate": "powershell -ExecutionPolicy Bypass -File .\\scripts\\generate-code-sign-cert.ps1"
+  },
+  "keywords": [
+    "electron",
+    "desktop-pet",
+    "windows",
+    "cat"
+  ],
+  "author": "xzf",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^30.5.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.desktop-pet.dove",
+    "productName": "德芙在呢",
+    "copyright": "Copyright © 2026 xzf",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "pet.html",
+      "panel.html",
+      "package.json",
+      "assets/**/*",
+      "build/face.*"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "assets/cat/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/face.ico",
+      "artifactName": "${productName}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "德芙在呢",
+      "uninstallDisplayName": "德芙在呢",
+      "installerIcon": "build/face.ico",
+      "uninstallerIcon": "build/face.ico",
+      "installerHeaderIcon": "build/face.ico",
+      "language": "2052",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": true,
+      "include": "build/installer.nsh"
+    }
+  }
+}

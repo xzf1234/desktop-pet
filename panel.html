@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>德芙在呢控制面板</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --panel: #ffffff;
+      --line: #ddd7ca;
+      --ink: #2f2b26;
+      --muted: #776f63;
+      --accent: #2f796d;
+      --accent-2: #d48932;
+      --danger: #b84235;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(18px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(360px, 1fr);
+      gap: 18px;
+      padding: 22px 24px 28px;
+    }
+
+    section {
+      min-width: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .primary {
+      min-height: 38px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      min-height: 34px;
+      padding: 0 12px;
+      background: #eee8dc;
+      color: var(--ink);
+    }
+
+    .danger {
+      min-height: 32px;
+      padding: 0 10px;
+      background: #f1d5d1;
+      color: var(--danger);
+    }
+
+    .asset-list {
+      display: grid;
+      gap: 10px;
+      max-height: calc(100vh - 142px);
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .asset {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .asset.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(47, 121, 109, 0.12);
+    }
+
+    .asset.disabled {
+      opacity: 0.62;
+    }
+
+    .thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 6px;
+      background: #e7dfd1;
+      object-fit: cover;
+    }
+
+    .asset strong {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      min-height: 24px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e8f1ed;
+      color: #26675d;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .tag.empty-tag {
+      background: #eee8dc;
+      color: var(--muted);
+    }
+
+    .relation-editor {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .relation-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdfa;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .relation-option input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .asset-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      padding: 24px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    .settings-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .setting-block {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .toggle-row label {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 44px;
+      height: 24px;
+      flex: 0 0 auto;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdfa;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      height: 36px;
+      padding: 0 10px;
+    }
+
+    textarea {
+      min-height: 132px;
+      padding: 10px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 121, 109, 0.12);
+    }
+
+    .button-editor {
+      display: grid;
+      gap: 8px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .asset-list {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>德芙在呢控制面板</h1>
+      <div class="status" id="status">配置会自动保存并实时生效</div>
+    </div>
+    <button class="primary" id="upload">上传素材</button>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-title">
+        <h2>素材</h2>
+        <span class="status" id="assetCount">0 个</span>
+      </div>
+      <div class="asset-list" id="assetList"></div>
+    </section>
+
+    <section class="settings-grid">
+      <div class="setting-block">
+        <label for="sizeRange">显示大小</label>
+        <div class="range-row">
+          <input id="sizeRange" type="range" min="120" max="520" step="10">
+          <input id="sizeNumber" type="number" min="120" max="520" step="10">
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="toggle-row">
+          <label for="autoLaunch">开机自动启动</label>
+          <input id="autoLaunch" type="checkbox">
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="section-title">
+          <h2>互动按钮</h2>
+          <button class="secondary" id="addButton">新增</button>
+        </div>
+        <div class="button-editor" id="buttonEditor"></div>
+      </div>
+
+      <div class="setting-block">
+        <label for="responses">随机回应文案</label>
+        <textarea id="responses" spellcheck="false"></textarea>
+        <div class="hint">每行一条，点击桌宠或互动按钮时随机出现。</div>
+      </div>
+
+      <div class="setting-block">
+        <label for="idleMessages">闲置自动消息</label>
+        <textarea id="idleMessages" spellcheck="false"></textarea>
+        <div class="hint">每行一条，桌宠闲置一段时间后随机出现。</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    const upload = document.querySelector('#upload');
+    const assetList = document.querySelector('#assetList');
+    const assetCount = document.querySelector('#assetCount');
+    const sizeRange = document.querySelector('#sizeRange');
+    const sizeNumber = document.querySelector('#sizeNumber');
+    const autoLaunch = document.querySelector('#autoLaunch');
+    const buttonEditor = document.querySelector('#buttonEditor');
+    const addButton = document.querySelector('#addButton');
+    const responses = document.querySelector('#responses');
+    const idleMessages = document.querySelector('#idleMessages');
+    const status = document.querySelector('#status');
+
+    let config = null;
+    let saveTimer = null;
+    let statusTimer = null;
+    let renderLock = false;
+
+    function lineList(value) {
+      return value
+        .split('\n')
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    function buttonLabelsForAsset(asset) {
+      const relatedIds = new Set(Array.isArray(asset.interactionButtonIds) ? asset.interactionButtonIds : []);
+      return config.interactionButtons
+        .filter((button) => relatedIds.has(button.id))
+        .map((button) => button.label);
+    }
+
+    function touchStatus(text = '已保存，桌宠已更新') {
+      status.textContent = text;
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => {
+        status.textContent = '配置会自动保存并实时生效';
+      }, 1800);
+    }
+
+    async function updateConfig(patch) {
+      touchStatus('正在保存...');
+      config = await ipcRenderer.invoke('config:update', patch);
+      touchStatus();
+    }
+
+    function debouncedUpdate(patchFactory) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => updateConfig(patchFactory()), 220);
+    }
+
+    function renderAssets() {
+      const enabledCount = config.assets.filter((asset) => asset.enabled !== false).length;
+      assetCount.textContent = `${enabledCount}/${config.assets.length} 个已启用`;
+      assetList.innerHTML = '';
+
+      if (!config.assets.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '还没有素材。上传 webp、webm、mp4、mov 或 gif 后，桌宠会立即切换。';
+        assetList.appendChild(empty);
+        return;
+      }
+
+      for (const asset of config.assets) {
+        const row = document.createElement('article');
+        row.className = `asset ${asset.enabled === false ? 'disabled' : ''}`;
+
+        const thumb = document.createElement(asset.type === 'video' ? 'video' : 'img');
+        thumb.className = 'thumb';
+        thumb.src = asset.fileUrl;
+        if (asset.type === 'video') {
+          thumb.muted = true;
+          thumb.loop = true;
+          thumb.autoplay = true;
+          thumb.playsInline = true;
+        } else {
+          thumb.alt = asset.name;
+        }
+
+        const info = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = asset.name;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${asset.extension.toUpperCase()} · ${asset.enabled === false ? '未启用' : '已启用'}`;
+
+        const tagList = document.createElement('div');
+        tagList.className = 'tag-list';
+        const relatedLabels = buttonLabelsForAsset(asset);
+        if (relatedLabels.length) {
+          for (const label of relatedLabels) {
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = label;
+            tagList.appendChild(tag);
+          }
+        } else {
+          const tag = document.createElement('span');
+          tag.className = 'tag empty-tag';
+          tag.textContent = '未关联互动按钮';
+          tagList.appendChild(tag);
+        }
+
+        const relationEditor = document.createElement('div');
+        relationEditor.className = 'relation-editor';
+        for (const buttonItem of config.interactionButtons) {
+          const label = document.createElement('label');
+          label.className = 'relation-option';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = Array.isArray(asset.interactionButtonIds) && asset.interactionButtonIds.includes(buttonItem.id);
+          checkbox.addEventListener('change', () => {
+            const relatedIds = new Set(Array.isArray(asset.interactionButtonIds) ? asset.interactionButtonIds : []);
+            if (checkbox.checked) {
+              relatedIds.add(buttonItem.id);
+            } else {
+              relatedIds.delete(buttonItem.id);
+            }
+            asset.interactionButtonIds = [...relatedIds];
+            renderAssets();
+            debouncedUpdate(() => ({ assets: config.assets }));
+          });
+
+          const text = document.createElement('span');
+          text.textContent = buttonItem.label;
+          label.append(checkbox, text);
+          relationEditor.appendChild(label);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'asset-actions';
+
+        const useButton = document.createElement('button');
+        useButton.className = 'secondary';
+        useButton.type = 'button';
+        useButton.textContent = asset.enabled === false ? '启用' : '停用';
+        useButton.addEventListener('click', async () => {
+          asset.enabled = asset.enabled === false;
+          config = await ipcRenderer.invoke('config:update', { assets: config.assets });
+          render(config);
+          touchStatus(asset.enabled === false ? '素材已停用' : '素材已启用');
+        });
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'danger';
+        deleteButton.type = 'button';
+        deleteButton.textContent = '删除';
+        deleteButton.addEventListener('click', async () => {
+          config = await ipcRenderer.invoke('assets:delete', asset.id);
+          render(config);
+          touchStatus('素材已删除');
+        });
+
+        actions.append(useButton, deleteButton);
+        info.append(name, meta, tagList, relationEditor, actions);
+        row.append(thumb, info);
+        assetList.appendChild(row);
+      }
+    }
+
+    function renderButtonEditor() {
+      buttonEditor.innerHTML = '';
+      for (const item of config.interactionButtons) {
+        const row = document.createElement('div');
+        row.className = 'button-row';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = item.label;
+        input.placeholder = '按钮名称';
+        input.addEventListener('input', () => {
+          item.label = input.value;
+          renderAssets();
+          debouncedUpdate(() => ({ interactionButtons: config.interactionButtons }));
+        });
+
+        const remove = document.createElement('button');
+        remove.className = 'danger';
+        remove.type = 'button';
+        remove.textContent = '删除';
+        remove.addEventListener('click', () => {
+          const removedId = item.id;
+          config.interactionButtons = config.interactionButtons.filter((button) => button.id !== item.id);
+          config.assets = config.assets.map((asset) => ({
+            ...asset,
+            interactionButtonIds: (asset.interactionButtonIds || []).filter((id) => id !== removedId)
+          }));
+          if (!config.interactionButtons.length) {
+            config.interactionButtons.push({ id: cryptoId(), label: '摸摸' });
+          }
+          renderButtonEditor();
+          renderAssets();
+          updateConfig({ interactionButtons: config.interactionButtons, assets: config.assets });
+        });
+
+        row.append(input, remove);
+        buttonEditor.appendChild(row);
+      }
+    }
+
+    function cryptoId() {
+      return window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+    }
+
+    function render(nextConfig) {
+      config = nextConfig;
+      renderLock = true;
+      sizeRange.value = config.size;
+      sizeNumber.value = config.size;
+      autoLaunch.checked = config.autoLaunch !== false;
+      responses.value = config.responses.join('\n');
+      idleMessages.value = config.idleMessages.join('\n');
+      renderAssets();
+      renderButtonEditor();
+      renderLock = false;
+    }
+
+    upload.addEventListener('click', async () => {
+      config = await ipcRenderer.invoke('assets:upload');
+      render(config);
+      touchStatus('素材已上传');
+    });
+
+    addButton.addEventListener('click', () => {
+      config.interactionButtons.push({ id: cryptoId(), label: '新按钮' });
+      renderButtonEditor();
+      renderAssets();
+      updateConfig({ interactionButtons: config.interactionButtons });
+    });
+
+    sizeRange.addEventListener('input', () => {
+      if (renderLock) return;
+      sizeNumber.value = sizeRange.value;
+      debouncedUpdate(() => ({ size: Number(sizeRange.value) }));
+    });
+
+    sizeNumber.addEventListener('input', () => {
+      if (renderLock) return;
+      sizeRange.value = sizeNumber.value;
+      debouncedUpdate(() => ({ size: Number(sizeNumber.value) }));
+    });
+
+    autoLaunch.addEventListener('change', () => {
+      if (renderLock) return;
+      updateConfig({ autoLaunch: autoLaunch.checked });
+    });
+
+    responses.addEventListener('input', () => {
+      if (renderLock) return;
+      debouncedUpdate(() => ({ responses: lineList(responses.value) }));
+    });
+
+    idleMessages.addEventListener('input', () => {
+      if (renderLock) return;
+      debouncedUpdate(() => ({ idleMessages: lineList(idleMessages.value) }));
+    });
+
+    ipcRenderer.on('config:changed', (_event, nextConfig) => {
+      render(nextConfig);
+    });
+
+    ipcRenderer.invoke('config:get').then(render);
+  </script>
+</body>
+</html>

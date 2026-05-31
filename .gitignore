@@ -1,0 +1,15 @@
+node_modules/
+dist/
+certs/
+vedios/
+ass/
+
+*.log
+*.tmp
+*.bak
+
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
